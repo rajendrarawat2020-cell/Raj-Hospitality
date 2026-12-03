@@ -1,0 +1,5 @@
+{
+  "name": "Raj Hospitality",
+  "description": "Booking management dashboard for Raj Hospitality supporting Event, FIT, and Group bookings, ID documents, and local or Firebase cloud sync.",
+  "requestFramePermissions": []
+}
