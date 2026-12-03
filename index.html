@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><link rel="manifest" href="manifest.webmanifest">
+<title>Raj Hospitality</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div><h1>Raj Hospitality</h1><p>Booking Management</p></div><div class="auth"><span id="userLabel">Not signed in</span><button id="signInBtn">Google Login</button><button id="signOutBtn" class="secondary hidden">Logout</button></div></header>
+<div id="setupNotice" class="notice">पहले Firebase project की configuration जोड़नी होगी। अभी यह ऐप demo/local mode में खुलेगा। Cloud Login और Sync चालू करने के लिए README देखें।</div>
+<nav id="tabs">
+<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="all">All Booking</button><button data-tab="event">Event Booking</button><button data-tab="fitgroup">FIT / Group</button><button data-tab="cancelled">Cancelled Booking</button><button data-tab="ids">ID Section</button><button data-tab="access">Access & Backup</button>
+</nav>
+<main>
+<section id="dashboard" class="view active">
+<h2>Dashboard</h2><div class="stats"><article><small>Active Bookings</small><strong id="statActive">0</strong></article><article><small>Cancelled</small><strong id="statCancelled">0</strong></article><article><small>Total Amount</small><strong id="statTotal">₹0</strong></article><article><small>Remaining</small><strong id="statDue">₹0</strong></article></div>
+<div class="panel"><h3>Upcoming Check-in / Check-out (अगले 7 दिन)</h3><div id="upcoming"></div></div>
+<div class="panel"><h3>Recent Bookings</h3><div id="recent"></div></div>
+</section>
+<section id="all" class="view"><div class="heading"><h2>All Booking</h2><button class="primary" id="addBooking">+ Add Booking</button></div><div class="toolbar"><input id="searchAll" placeholder="नाम / तारीख / Booking ID / Serial No. खोजें"></div><div id="allList"></div></section>
+<section id="event" class="view"><div class="heading"><h2>Event Booking</h2><button class="primary" data-add="Event">+ Add Booking</button></div><div id="eventList"></div></section>
+<section id="fitgroup" class="view"><div class="heading"><h2>FIT / Group Booking</h2><button class="primary" data-add="FIT">+ Add Booking</button></div><div id="fitList"></div></section>
+<section id="cancelled" class="view"><h2>Cancelled Booking</h2><p class="muted">यहाँ cancelled records सुरक्षित रहेंगे। कोई permanent delete नहीं है।</p><div id="cancelList"></div></section>
+<section id="ids" class="view"><div class="heading"><h2>ID Section</h2><button class="primary" id="addId">+ Upload ID PDF</button></div><p class="muted">Year Wise → Month Wise documents. PDF booking name और serial number से खोजे जा सकते हैं।</p><input id="searchIds" placeholder="नाम या Serial Number खोजें"><div id="idList"></div></section>
+<section id="access" class="view"><h2>Access & Backup</h2><div class="panel"><h3>Authorized Gmail Accounts</h3><p>Owner द्वारा अनुमति दिए गए Gmail ही app खोल पाएँगे। Firebase setup के बाद यह सूची cloud में सुरक्षित रहेगी।</p><div class="inline"><input id="allowEmail" type="email" placeholder="staff@gmail.com"><button id="addEmail" class="primary">Add email</button></div><div id="emailList"></div></div><div class="panel"><h3>Backup & Restore</h3><p>सभी bookings और ID document metadata का JSON backup डाउनलोड करें। PDF files को अलग से Firebase Storage में सुरक्षित रखा जाएगा।</p><button id="exportJson">Download Backup</button><label class="filebtn">Restore Backup<input type="file" id="importJson" accept="application/json"></label><button id="exportCsv">Export Excel CSV</button></div></section>
+</main>
+<dialog id="bookingDialog"><form id="bookingForm" method="dialog"><div class="heading"><h2 id="formTitle">Add Booking</h2><button type="button" class="x" id="closeBooking">✕</button></div><input type="hidden" id="bookingId"><div class="formgrid">
+<label>Guest / Company Name*<input id="guestName" required></label>
+<label>Booking Type<select id="bookingType"><option>Event</option><option>FIT</option><option>Group</option></select></label>
+<label>Check-in Date*<input id="checkIn" type="date" required></label><label>Check-out Date*<input id="checkOut" type="date" required></label>
+<label>Total Amount (₹)<input id="totalAmount" type="number" min="0" value="0"></label><label>Received Amount (₹)<input id="receivedAmount" type="number" min="0" value="0"></label>
+<label>Mobile<input id="mobile" inputmode="tel"></label><label>Serial Number / Reference<input id="serialNo"></label>
+<label>Booking Status<select id="bookingStatus"><option>Confirmed</option><option>Pending</option></select></label>
+<label>Booking Voucher PDF<input id="voucher" type="file" accept="application/pdf"></label>
+<label class="wide">Notes<textarea id="notes" rows="3"></textarea></label></div>
+<div class="balance">Remaining Amount: <strong id="remainingPreview">₹0</strong></div>
+<div class="actions"><button type="submit" class="primary">Save Booking</button></div>
+</form></dialog>
+<dialog id="detailDialog"><div class="heading"><h2>Booking Details</h2><button class="x" id="closeDetail">✕</button></div><div id="detailContent"></div></dialog>
+<dialog id="cancelDialog"><form id="cancelForm" method="dialog"><h2>Cancel Booking</h2><input type="hidden" id="cancelId"><label>Cancellation Reason<textarea id="cancelReason" required></textarea></label><div class="actions"><button class="primary" type="submit">Confirm Cancellation</button></div></form></dialog>
+<dialog id="idDialog"><form id="idForm" method="dialog"><div class="heading"><h2>Upload ID PDF</h2><button type="button" class="x" id="closeId">✕</button></div><label>Booking / Guest Name<input id="idGuest" required></label><label>Serial Number<input id="idSerial"></label><label>Document Date<input id="idDate" type="date" required></label><label>PDF File<input id="idPdf" type="file" accept="application/pdf" required></label><div class="actions"><button class="primary" type="submit">Save PDF</button></div></form></dialog>
+<script type="module" src="app.js"></script>
+</body></html>

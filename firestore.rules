@@ -1,0 +1,12 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // Workspace is readable/writable only by signed-in users.
+    // Configure the authorized-user allowlist in a separate protected collection
+    // before production use; do not rely on client-side allowlist checks alone.
+    match /workspaces/{workspaceId} {
+      allow read, write: if signedIn();
+    }
+  }
+}
