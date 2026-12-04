@@ -3,9 +3,6 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172554"><link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="Booking management dashboard for Raj Hospitality supporting Event, FIT, and Group bookings, ID documents, and local or Firebase cloud sync.">
-<meta property="og:title" content="Raj Hospitality">
-<meta property="og:description" content="Booking management dashboard for Raj Hospitality supporting Event, FIT, and Group bookings, ID documents, and local or Firebase cloud sync.">
 <title>Raj Hospitality</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -25,7 +22,7 @@
 <section id="fitgroup" class="view"><div class="heading"><h2>FIT / Group Booking</h2><button class="primary" data-add="FIT">+ Add Booking</button></div><div id="fitList"></div></section>
 <section id="cancelled" class="view"><h2>Cancelled Booking</h2><p class="muted">यहाँ cancelled records सुरक्षित रहेंगे। कोई permanent delete नहीं है।</p><div id="cancelList"></div></section>
 <section id="ids" class="view"><div class="heading"><h2>ID Section</h2><button class="primary" id="addId">+ Upload ID PDF</button></div><p class="muted">Year Wise → Month Wise documents. PDF booking name और serial number से खोजे जा सकते हैं।</p><input id="searchIds" placeholder="नाम या Serial Number खोजें"><div id="idList"></div></section>
-<section id="access" class="view"><h2>Access & Backup</h2><div class="panel"><h3>Authorized Gmail Accounts</h3><p>Owner द्वारा अनुमति दिए गए Gmail ही app खोल पाएँगे। Firebase setup के बाद यह सूची cloud में सुरक्षित रहेगी।</p><div class="inline"><input id="allowEmail" type="email" placeholder="staff@gmail.com"><button id="addEmail" class="primary">Add email</button></div><div id="emailList"></div></div><div class="panel"><h3>Backup & Restore</h3><p>सभी bookings और ID document metadata का JSON backup डाउनलोड करें। PDF files को अलग से Firebase Storage में सुरक्षित रखा जाएगा।</p><button id="exportJson">Download Backup</button><label class="filebtn">Restore Backup<input type="file" id="importJson" accept="application/json"></label><button id="exportCsv">Export Excel CSV</button></div></section>
+<section id="access" class="view"><h2>Access & Backup</h2><div class="panel"><h3>Authorized Gmail Accounts</h3><p>यह सूची staff Gmail की नोटबुक है। वास्तविक Login अनुमति Firebase Console में authorizedUsers/{UID} जोड़कर दी जाती है।</p><div class="inline"><input id="allowEmail" type="email" placeholder="staff@gmail.com"><button id="addEmail" class="primary">Add email</button></div><div id="emailList"></div></div><div class="panel"><h3>Backup & Restore</h3><p>सभी bookings और ID document metadata का JSON backup डाउनलोड करें। PDF files को अलग से Firebase Storage में सुरक्षित रखा जाएगा।</p><button id="exportJson">Download Backup</button><label class="filebtn">Restore Backup<input type="file" id="importJson" accept="application/json"></label><button id="exportCsv">Export Excel CSV</button></div></section>
 </main>
 <dialog id="bookingDialog"><form id="bookingForm" method="dialog"><div class="heading"><h2 id="formTitle">Add Booking</h2><button type="button" class="x" id="closeBooking">✕</button></div><input type="hidden" id="bookingId"><div class="formgrid">
 <label>Guest / Company Name*<input id="guestName" required></label>
