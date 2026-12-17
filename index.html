@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172554"><link rel="manifest" href="manifest.webmanifest">
-<title>Raj Hospitality</title><link rel="stylesheet" href="style.css">
+<title>Raj Hospitality</title><link rel="stylesheet" href="style.css"><script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<header><div><h1>Raj Hospitality</h1><p>Booking Management</p></div><div class="auth"><span id="userLabel">Not signed in</span><button id="signInBtn">Google Login</button><button id="signOutBtn" class="secondary hidden">Logout</button></div></header>
+<header><div><h1>Raj Hospitality</h1><p>Booking Management</p></div><div class="auth"><span id="userLabel">Not signed in</span><div id="googleSignInButton"></div><button id="signInBtn" class="hidden">Google Login</button><button id="signOutBtn" class="secondary hidden">Logout</button></div></header>
 <div id="setupNotice" class="notice">पहले Firebase project की configuration जोड़नी होगी। अभी यह ऐप demo/local mode में खुलेगा। Cloud Login और Sync चालू करने के लिए README देखें।</div>
 <nav id="tabs">
 <button data-tab="dashboard" class="active">Dashboard</button><button data-tab="all">All Booking</button><button data-tab="event">Event Booking</button><button data-tab="fitgroup">FIT / Group</button><button data-tab="cancelled">Cancelled Booking</button><button data-tab="ids">ID Section</button><button data-tab="access">Access & Backup</button>
