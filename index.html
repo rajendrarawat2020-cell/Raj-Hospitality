@@ -14,7 +14,7 @@
 <main>
 <section id="hotels" class="view"><div class="heading"><h2>Hotel Management</h2><button class="primary" id="addHotel">+ Add Hotel</button></div><div class="panel"><h3>Current Hotel</h3><p id="currentHotelLabel">Hotel Aries Pushkar</p><label>Switch Hotel<select id="hotelSwitch"></select></label></div><div class="panel"><h3>Hotel Details</h3><div id="hotelList"></div></div><p class="muted">जिस होटल में Booking मौजूद है, उसे Delete नहीं किया जा सकता। पहले उसकी Booking सुरक्षित करें।</p></section>
 <section id="dashboard" class="view active">
-<h2>Dashboard</h2><div class="stats"><article><small>Active Bookings</small><strong id="statActive">0</strong></article><article><small>Cancelled</small><strong id="statCancelled">0</strong></article><article><small>Total Amount</small><strong id="statTotal">₹0</strong></article><article><small>Remaining</small><strong id="statDue">₹0</strong></article></div>
+<h2>Dashboard</h2><div class="stats"><article><small>Active Bookings</small><strong id="statActive">0</strong></article><article><small>Cancelled</small><strong id="statCancelled">0</strong></article></div>
 <div class="panel"><h3>Upcoming Check-in / Check-out (अगले 7 दिन)</h3><div id="upcoming"></div></div>
 <div class="panel"><h3>Recent Bookings</h3><div id="recent"></div></div>
 </section>
@@ -29,12 +29,12 @@
 <label>Guest / Company Name*<input id="guestName" required></label>
 <label>Booking Type<select id="bookingType"><option>Event</option><option>FIT</option><option>Group</option></select></label>
 <label>Check-in Date*<input id="checkIn" type="date" required></label><label>Check-out Date*<input id="checkOut" type="date" required></label>
-<label>Total Amount (₹)<input id="totalAmount" type="number" min="0" value="0"></label><label>Received Amount (₹)<input id="receivedAmount" type="number" min="0" value="0"></label>
+
 <label>Mobile<input id="mobile" inputmode="tel"></label><label>Serial Number / Reference<input id="serialNo"></label>
 <label>Booking Status<select id="bookingStatus"><option>Confirmed</option><option>Pending</option></select></label>
 <label>Booking Voucher PDF<input id="voucher" type="file" accept="application/pdf"></label>
 <label class="wide">Notes<textarea id="notes" rows="3"></textarea></label></div>
-<div class="balance">Remaining Amount: <strong id="remainingPreview">₹0</strong></div>
+
 <div class="actions"><button type="submit" class="primary">Save Booking</button></div>
 </form></dialog>
 <dialog id="detailDialog"><div class="heading"><h2>Booking Details</h2><button class="x" id="closeDetail">✕</button></div><div id="detailContent"></div></dialog>
