@@ -1,35 +1,33 @@
 # Raj Hospitality — Booking Manager
 
-## Included
-- Dashboard, All Booking, Event, FIT / Group and Cancelled Booking sections
-- Add/edit bookings, cancellation with reason/date, restore without erasing cancellation history
-- Payment history, ID PDF metadata, voucher PDF upload
-- Search, CSV export, JSON backup/restore
-- Firebase Google sign-in and cloud sync
-- PWA manifest and cache-versioned service worker
+## Current app scope
+- Android app package: `com.aistudio.rajhospitality.rjmhkb`
+- Default hotel: **Hotel Aries Pushkar** only.
+- Separate Hotel Management screen: add, edit, switch, and delete hotels.
+- A hotel with bookings or document records cannot be deleted; records are never silently removed.
+- Booking sections: Dashboard, All Booking, Event, FIT / Group, Cancelled.
+- Booking details, cancellation reason/history, restore, search, CSV export.
+- Full JSON backup / import. Import is previewed and adds only new IDs; it does not replace existing bookings.
+- JSON backups are downloaded to the device's Downloads folder (or the browser's selected save location). CSV opens in Excel.
+- Booking/voucher metadata syncs through Firestore. PDF uploads and Firebase Storage are not used.
+- No payment collection, payment history, or payment module.
+- Google login is restricted in app code to the verified admin email: `rajendra.rawat2020@gmail.com`.
 
-## Firebase setup
-The app is configured for the existing Firebase project `hotel-booking-manager-88888`.
+## Firebase data safety
+- Existing Firestore workspace path `workspaces/main` is retained.
+- The app does not delete or migrate the existing Firestore document automatically.
+- Firestore Rules must restrict access to the verified admin account. Keep the published rules in `firestore.rules`.
+- Firebase Storage is intentionally not initialized or called by the app. No PDF is uploaded to Firebase.
+- Before any future bulk cleanup, export a JSON backup and confirm the date range.
 
-1. In Firebase Authentication, enable Google sign-in.
-2. Add the deployed Vercel domains under Authentication → Settings → Authorized domains.
-3. Confirm the Firebase Web App config in `firebase-config.js` belongs to project `hotel-booking-manager-88888`.
-4. In Firestore Rules, publish the contents of `firestore.rules`.
-5. In Storage Rules, publish the contents of `storage.rules`.
+## Android build
+The `stable-android-apk` branch contains the Capacitor Android wrapper and GitHub Actions workflow.
 
-## Admin access
-Only this verified Google account is allowed:
-`rajendra.rawat2020@gmail.com`
+- Capacitor app ID: `com.aistudio.rajhospitality.rjmhkb`
+- Firebase Android configuration: `google-services.json`
+- Native Google authentication uses the Capacitor Firebase Authentication plugin and then signs into the Firebase JS SDK for Firestore.
+- A debug APK is built automatically on pushes to this branch and can be downloaded from the successful GitHub Actions run's Artifacts section.
+- Debug APK signing is for testing. A release APK requires the production signing keystore and matching Firebase SHA-1/SHA-256 fingerprints.
 
-The app checks both the exact email and Firebase's verified-email flag. Firestore and Storage rules enforce the same restriction on the server. No manual `authorizedUsers/{UID}` document is required. Do not replace these rules with an allow-all rule.
-
-## Data safety
-- The existing Firestore document `workspaces/main` is retained; this update does not delete, rename, or migrate booking records.
-- Before loading cloud data, the app preserves an existing browser-local copy under a dated recovery key.
-- Booking edits continue to save to the same `workspaces/main` document.
-- Cancel and Restore are used; there is no permanent-delete feature.
-- Download a JSON backup regularly from Access & Backup. Keep ID PDFs backed up separately if required.
-- Local-only data remains in that browser/device; clearing browser storage can remove it.
-
-## Deployment
-Deploy the repository root containing `index.html` as the Vercel project root. After publishing the Firebase rules, open the current production deployment over HTTPS and sign in with the Admin Gmail. If the app was installed as a PWA, close it fully and reopen it so the updated service worker can replace the old cached version.
+## Web deployment
+Deploy the repository root to Vercel. Add the production hostname to Firebase Authentication's authorized domains.
