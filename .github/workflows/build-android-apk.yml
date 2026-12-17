@@ -29,6 +29,28 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Create unique Android launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi-v26
+          cat > android/app/src/main/res/drawable/ic_raj_hotel_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#D9A441" android:pathData="M18,44 L54,17 L90,44 L84,49 L84,88 L24,88 L24,49 Z"/>
+            <path android:fillColor="#091A35" android:pathData="M34,51 L45,51 L45,63 L34,63 Z M50,51 L61,51 L61,63 L50,63 Z M66,51 L77,51 L77,63 L66,63 Z M34,68 L45,68 L45,80 L34,80 Z M50,68 L61,68 L61,80 L50,80 Z M66,68 L77,68 L77,80 L66,80 Z"/>
+            <path android:fillColor="#FFF1C7" android:pathData="M47,72 L61,72 L61,88 L47,88 Z"/>
+            <path android:fillColor="#FFF1C7" android:pathData="M70,17 L74,17 L74,29 L70,29 Z"/>
+            <path android:fillColor="#FFF1C7" android:pathData="M66,29 L78,29 L78,33 L66,33 Z"/>
+          </vector>
+          EOF
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <resources><color name="ic_launcher_background">#091A35</color></resources>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background"/>
+            <foreground android:drawable="@drawable/ic_raj_hotel_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Configure Google Sign-In
         run: |
           cp google-services.json android/app/google-services.json
