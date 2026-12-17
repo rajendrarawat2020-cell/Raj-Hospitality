@@ -133,7 +133,10 @@ if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
         return;
       }
       const email = (u.email || "").trim().toLowerCase();
-      if (email !== ADMIN_EMAIL || !u.emailVerified) {
+      const googleProviderVerified = (u.providerData || []).some((p) => p.providerId === "google.com" && (p.email || "").trim().toLowerCase() === ADMIN_EMAIL);
+      // Google OAuth verifies the mailbox identity; Firebase emailVerified can be stale/false for native credential sign-in.
+      const emailIsVerified = Boolean(u.emailVerified || googleProviderVerified);
+      if (email !== ADMIN_EMAIL || !emailIsVerified) {
         setSignedInUI(false);
         setAuthMessage(
           email !== ADMIN_EMAIL
