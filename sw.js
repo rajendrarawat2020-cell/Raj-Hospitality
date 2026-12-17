@@ -1,4 +1,4 @@
-const CACHE = "raj-hospitality-v2";
+const CACHE = "raj-hospitality-v3-auth-stability";
 const CORE = ["./", "./index.html", "./style.css", "./app.js", "./firebase-config.js", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
