@@ -1,7 +1,7 @@
 // Raj Hospitality - starter app. Add Firebase config below to enable cloud login/sync.
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 const $=id=>document.getElementById(id), money=n=>"₹"+Number(n||0).toLocaleString("en-IN"), today=()=>new Date().toISOString().slice(0,10);
@@ -39,6 +39,52 @@ $("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{co
 loadLocal();render();
 
 const ADMIN_EMAIL = "rajendra.rawat2020@gmail.com";
+const GOOGLE_WEB_CLIENT_ID = "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com";
+let googleIdentityReady = false;
+async function acceptGoogleCredential(response) {
+  try {
+    if (!response || !response.credential) throw new Error("Google से ID token नहीं मिला।");
+    await setPersistence(auth, browserLocalPersistence);
+    const credential = GoogleAuthProvider.credential(response.credential);
+    await signInWithCredential(auth, credential);
+  } catch (err) {
+    console.error("Google Identity sign-in:", err);
+    setAuthMessage("Google Login नहीं हुआ: " + (err.message || err), true);
+  }
+}
+function setupGoogleIdentityButton() {
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) return false;
+  try {
+    window.google.accounts.id.initialize({
+      client_id: GOOGLE_WEB_CLIENT_ID,
+      callback: acceptGoogleCredential,
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      itp_support: true
+    });
+    window.google.accounts.id.renderButton($("googleSignInButton"), {
+      type: "standard", theme: "outline", size: "large",
+      text: "signin_with", shape: "rectangular", width: 210
+    });
+    googleIdentityReady = true;
+    $("signInBtn").classList.add("hidden");
+    return true;
+  } catch (err) {
+    console.warn("Google Identity button unavailable; popup fallback will be used.", err);
+    return false;
+  }
+}
+let googleIdentityAttempts = 0;
+const googleIdentityTimer = setInterval(() => {
+  googleIdentityAttempts++;
+  if (setupGoogleIdentityButton() || googleIdentityAttempts >= 50) {
+    clearInterval(googleIdentityTimer);
+    if (!googleIdentityReady) {
+      $("googleSignInButton").classList.add("hidden");
+      $("signInBtn").classList.remove("hidden");
+    }
+  }
+}, 200);
 let authReady = false;
 function setAuthMessage(message, isError=false) {
   const notice = $("setupNotice");
@@ -48,7 +94,8 @@ function setAuthMessage(message, isError=false) {
 }
 function setSignedInUI(signedIn, email="") {
   $("userLabel").textContent = signedIn ? email : "Not signed in";
-  $("signInBtn").classList.toggle("hidden", signedIn);
+  $("signInBtn").classList.toggle("hidden", signedIn || googleIdentityReady);
+  $("googleSignInButton").classList.toggle("hidden", signedIn || !googleIdentityReady);
   $("signOutBtn").classList.toggle("hidden", !signedIn);
 }
 if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
@@ -140,6 +187,10 @@ $("signInBtn").onclick = async () => {
     // Keep the session on this device/browser. Avoid redirect flow, which can
     // lose Firebase's initial auth state in Android in-app browsers/PWAs.
     await setPersistence(auth, browserLocalPersistence);
+    if (googleIdentityReady) {
+      window.google.accounts.id.prompt();
+      return;
+    }
     const provider = new GoogleAuthProvider();
     // Suggest the one authorized Admin account in Google's account chooser.
     // This is a hint only; the exact email + verified flag are enforced below
