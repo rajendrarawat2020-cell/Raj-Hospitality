@@ -130,12 +130,13 @@ if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
       }
       const currentUser = auth.currentUser || u;
       const email = (currentUser.email || "").trim().toLowerCase();
-      if (email !== ADMIN_EMAIL || !currentUser.emailVerified) {
+      const signedInWithGoogle = (currentUser.providerData || []).some((provider) => provider.providerId === "google.com");
+      if (email !== ADMIN_EMAIL || !signedInWithGoogle) {
         setSignedInUI(false);
         setAuthMessage(
           email !== ADMIN_EMAIL
             ? "Access denied: केवल निर्धारित Admin Gmail से Login की अनुमति है। सही Google account चुनें।"
-            : "Google account का email verified नहीं है। Google account verify करके दोबारा Login करें।",
+            : "इस खाते में Google provider से Login नहीं हुआ। Google Login दोबारा करें।",
           true
         );
         await signOut(auth);
