@@ -1,0 +1,13 @@
+{
+  "appId": "com.aistudio.rajhospitality.rjmhkb",
+  "appName": "Raj Hospitality",
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "authDomain": "hotel-booking-manager-88888.firebaseapp.com",
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}
