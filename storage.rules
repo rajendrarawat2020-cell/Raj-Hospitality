@@ -4,7 +4,7 @@ service firebase.storage {
     function signedInAsAdmin() {
       return request.auth != null
         && request.auth.token.email == "rajendra.rawat2020@gmail.com"
-        && request.auth.token.email_verified == true;
+        && request.auth.token.firebase.sign_in_provider == "google.com";
     }
     match /{allPaths=**} {
       allow read: if signedInAsAdmin();
