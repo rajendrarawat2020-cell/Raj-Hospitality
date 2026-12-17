@@ -1,18 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    function approved() {
-      return signedIn() && exists(/databases/$(database)/documents/authorizedUsers/$(request.auth.uid));
+    function signedInAsAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "rajendra.rawat2020@gmail.com"
+        && request.auth.token.email_verified == true;
     }
-    // Create authorizedUsers/{UID} documents manually in Firebase Console.
-    // Document ID must be the user's Firebase Authentication UID.
-    match /authorizedUsers/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow write: if false;
-    }
+
+    // Only the single verified Admin Google account can access booking data.
+    // Existing workspace document and all booking records remain unchanged.
     match /workspaces/{workspaceId} {
-      allow read, write: if approved();
+      allow read, write: if signedInAsAdmin();
+    }
+
+    // Legacy authorization records are no longer required by the app.
+    // Keep them private; no client can create or modify access grants.
+    match /authorizedUsers/{uid} {
+      allow read: if signedInAsAdmin() && request.auth.uid == uid;
+      allow write: if false;
     }
   }
 }
