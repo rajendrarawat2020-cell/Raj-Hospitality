@@ -37,6 +37,117 @@ $("addEmail").onclick=async()=>{const email=$("allowEmail").value.trim().toLower
 $("exportJson").onclick=()=>download("raj-hospitality-backup.json",JSON.stringify(state,null,2),"application/json");$("exportCsv").onclick=()=>{const rows=[["Name","Type","Check-in","Check-out","Total","Received","Remaining","Mobile","Serial No","Status"],...state.bookings.map(b=>[b.guestName,b.bookingType,b.checkIn,b.checkOut,b.totalAmount,b.receivedAmount,Number(b.totalAmount)-Number(b.receivedAmount),b.mobile,b.serialNo,b.cancelled?"Cancelled":b.bookingStatus])];download("raj-hospitality-bookings.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");};function download(name,data,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
 $("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.bookings)||!Array.isArray(d.docs))throw Error();if(!confirm("Backup restore करने से मौजूदा data replace होगा। जारी रखें?"))return;state=d;await persist();render();alert("Backup restored");}catch{alert("यह backup file सही नहीं है");}};
 loadLocal();render();
-if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){try{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);storage=getStorage(app);cloud=true; $("setupNotice").textContent="Firebase connected. Sign in with an authorized Gmail account.";onAuthStateChanged(auth,async u=>{user=u;if(u){try{const accessSnap=await getDoc(doc(db,"authorizedUsers",u.uid));if(!accessSnap.exists()){await signOut(auth);alert("यह Gmail अभी authorized नहीं है। Owner को Firebase में authorizedUsers collection में आपका UID जोड़ना होगा।");return;}const snap=await getDoc(doc(db,"workspaces","main"));if(snap.exists())state=snap.data();$("userLabel").textContent=u.email;$("signInBtn").classList.add("hidden");$("signOutBtn").classList.remove("hidden");if(unsubscribe)unsubscribe();unsubscribe=onSnapshot(doc(db,"workspaces","main"),s=>{if(s.exists()){state=s.data();saveLocal();render();}},err=>{$("setupNotice").textContent="Cloud Sync error: "+err.message;});render();}catch(err){console.error(err);await signOut(auth);alert("Login/Cloud access error: "+err.message);}}else{$("userLabel").textContent="Not signed in";$("signInBtn").classList.remove("hidden");$("signOutBtn").classList.add("hidden");}});}catch(err){console.error(err);$("setupNotice").textContent="Firebase connection error: "+(err.message||err)+". Configuration और Firebase settings जाँचें.";}}else{$("setupNotice").textContent="Local mode चालू है। Google Login और Cloud Sync के लिए firebase-config.js में Firebase Web App config जोड़ें।";}
-$("signInBtn").onclick=async()=>{if(!cloud)return alert("Firebase setup अभी बाकी है। README के steps पूरे करें।");try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){alert(e.message)}};$("signOutBtn").onclick=()=>signOut(auth);
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(err=>console.warn("Service worker:",err));
+
+const ADMIN_EMAIL = "rajendra.rawat2020@gmail.com";
+let authReady = false;
+function setAuthMessage(message, isError=false) {
+  const notice = $("setupNotice");
+  notice.textContent = message;
+  notice.style.borderColor = isError ? "#b91c1c" : "";
+  notice.style.color = isError ? "#991b1b" : "";
+}
+function setSignedInUI(signedIn, email="") {
+  $("userLabel").textContent = signedIn ? email : "Not signed in";
+  $("signInBtn").classList.toggle("hidden", signedIn);
+  $("signOutBtn").classList.toggle("hidden", !signedIn);
+}
+if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
+  try {
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    auth.languageCode = "hi";
+    db = getFirestore(app);
+    storage = getStorage(app);
+    cloud = true;
+    setAuthMessage("Firebase connected. केवल अधिकृत Google खाते से Login करें।");
+    onAuthStateChanged(auth, async (u) => {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      user = null;
+      authReady = true;
+      if (!u) {
+        setSignedInUI(false);
+        return;
+      }
+      const email = (u.email || "").trim().toLowerCase();
+      if (email !== ADMIN_EMAIL || !u.emailVerified) {
+        setSignedInUI(false);
+        setAuthMessage(
+          email !== ADMIN_EMAIL
+            ? "Access denied: केवल निर्धारित Admin Gmail से Login की अनुमति है। सही Google account चुनें।"
+            : "Google account का email verified नहीं है। Google account verify करके दोबारा Login करें।",
+          true
+        );
+        await signOut(auth);
+        return;
+      }
+      try {
+        await u.getIdToken(true);
+        const workspaceRef = doc(db, "workspaces", "main");
+        const snap = await getDoc(workspaceRef);
+        // Preserve a device-side recovery copy before loading cloud data.
+        const localSnapshot = localStorage.getItem(localKey);
+        if (snap.exists()) {
+          if (localSnapshot) {
+            const backupKey = localKey + "_preCloudBackup_" + new Date().toISOString().slice(0,10);
+            if (!localStorage.getItem(backupKey)) localStorage.setItem(backupKey, localSnapshot);
+          }
+          const cloudData = snap.data();
+          if (Array.isArray(cloudData.bookings) && Array.isArray(cloudData.docs)) {
+            state = { ...state, ...cloudData };
+          } else {
+            throw new Error("Cloud workspace का data format सही नहीं है। कोई data overwrite नहीं किया गया।");
+          }
+        }
+        user = u;
+        setSignedInUI(true, u.email || ADMIN_EMAIL);
+        setAuthMessage("Login सफल। Cloud Sync चालू है। आपकी मौजूदा cloud bookings सुरक्षित रखी गई हैं।");
+        unsubscribe = onSnapshot(workspaceRef, (cloudSnap) => {
+          if (cloudSnap.exists()) {
+            const cloudData = cloudSnap.data();
+            if (Array.isArray(cloudData.bookings) && Array.isArray(cloudData.docs)) {
+              state = { ...state, ...cloudData };
+              saveLocal();
+              render();
+            }
+          }
+        }, (err) => {
+          setAuthMessage("Cloud Sync में समस्या: " + err.message + "। आपका local data सुरक्षित रखा गया है।", true);
+        });
+        saveLocal();
+        render();
+      } catch (err) {
+        console.error("Raj Hospitality authorization/sync:", err);
+        user = null;
+        setSignedInUI(false);
+        setAuthMessage(
+          "Login तो सफल हुआ, लेकिन Firebase access नहीं मिला। Firebase Rules deploy और सही project ID जाँचें। विवरण: " + (err.message || err),
+          true
+        );
+      }
+    });
+  } catch(err) {
+    console.error(err);
+    setAuthMessage("Firebase connection error: " + (err.message || err) + ". Configuration जाँचें।", true);
+  }
+} else {
+  setAuthMessage("Firebase configuration उपलब्ध नहीं है। अभी केवल इस device का local data इस्तेमाल होगा।");
+}
+$("signInBtn").onclick = async () => {
+  if (!cloud) return alert("Firebase setup अभी उपलब्ध नहीं है।");
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await signInWithPopup(auth, provider);
+  } catch(e) {
+    console.error("Google sign-in:", e);
+    setAuthMessage("Google Login नहीं हुआ: " + (e.message || e), true);
+  }
+};
+$("signOutBtn").onclick = async () => {
+  try { await signOut(auth); } catch(e) {
+    setAuthMessage("Logout में समस्या: " + (e.message || e), true);
+  }
+};
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(err => console.warn("service worker:", err));
+}
