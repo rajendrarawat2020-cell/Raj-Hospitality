@@ -1,7 +1,7 @@
 // Raj Hospitality - starter app. Add Firebase config below to enable cloud login/sync.
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 // Firebase Storage is deliberately not used.
 const $=id=>document.getElementById(id), money=n=>"₹"+Number(n||0).toLocaleString("en-IN"), today=()=>new Date().toISOString().slice(0,10);
@@ -22,6 +22,40 @@ function render(){ensureHotels();const a=active(),c=hotelBookings().filter(b=>b.
 $("allList").innerHTML=bookingRows(a);$("eventList").innerHTML=bookingRows(a.filter(b=>b.bookingType==="Event"));$("fitList").innerHTML=bookingRows(a.filter(b=>b.bookingType!=="Event"));$("cancelList").innerHTML=bookingRows(c);
 const q=($("searchAll").value||"").toLowerCase();if(q)$("allList").innerHTML=bookingRows(a.filter(b=>[b.guestName,b.serialNo,b.id,b.checkIn,b.checkOut].join(" ").toLowerCase().includes(q)));
 const next=new Date();next.setDate(next.getDate()+7);const end=next.toISOString().slice(0,10);const soon=a.filter(b=>(b.checkIn>=today()&&b.checkIn<=end)||(b.checkOut>=today()&&b.checkOut<=end));$("upcoming").innerHTML=bookingRows(soon);$("recent").innerHTML=bookingRows([...a].slice(-5).reverse());renderDocs();renderEmails();}
+
+function renderHotels(){
+ const sel=$("hotelSwitch");if(!sel)return;
+ sel.innerHTML=state.hotels.map(h=>'<option value="'+esc(h.id)+'" '+(h.id===state.currentHotelId?'selected':'')+'>'+esc(h.name)+'</option>').join("");
+ $("hotelList").innerHTML=state.hotels.map(h=>{
+  const count=state.bookings.filter(b=>b.hotelId===h.id).length;
+  return '<div class="detailrow"><b>'+esc(h.name)+'</b><div class="muted">'+esc(h.address||"")+' · '+count+' Bookings</div><div class="actions"><button data-hotel-edit="'+esc(h.id)+'">Edit</button><button class="danger" data-hotel-delete="'+esc(h.id)+'">Delete</button></div></div>';
+ }).join("");
+}
+$("hotelSwitch").onchange=async e=>{state.currentHotelId=e.target.value;await persist();render();};
+$("addHotel").onclick=async()=>{
+ const name=prompt("Hotel का नाम दर्ज करें");if(!name||!name.trim())return;
+ const address=prompt("Hotel का पता (वैकल्पिक)","")||"";
+ const id=uid();state.hotels.push({id,name:name.trim(),address});state.currentHotelId=id;
+ await persist();render();
+};
+document.addEventListener("click",async e=>{
+ const edit=e.target.closest("[data-hotel-edit]"),del=e.target.closest("[data-hotel-delete]");
+ if(edit){const h=state.hotels.find(x=>x.id===edit.dataset.hotelEdit);if(!h)return;
+  const name=prompt("Hotel का नाम बदलें",h.name);if(!name||!name.trim())return;
+  const address=prompt("Hotel का पता बदलें",h.address||"");h.name=name.trim();h.address=address||"";
+  await persist();render();
+ }
+ if(del){const id=del.dataset.hotelDelete,h=state.hotels.find(x=>x.id===id);if(!h)return;
+  const count=state.bookings.filter(b=>b.hotelId===id).length+state.docs.filter(d=>d.hotelId===id).length;
+  if(count)return alert("इस Hotel में "+count+" Booking/Document रिकॉर्ड हैं। डेटा सुरक्षित रखने के लिए इसे अभी Delete नहीं किया जा सकता।");
+  if(state.hotels.length===1)return alert("कम-से-कम एक Hotel रखना जरूरी है।");
+  if(!confirm('"'+h.name+'" को Delete करें?'))return;
+  state.hotels=state.hotels.filter(x=>x.id!==id);
+  if(state.currentHotelId===id)state.currentHotelId=state.hotels[0].id;
+  await persist();render();
+ }
+});
+
 function openBooking(type="Event",b=null){$("bookingForm").reset();$("bookingId").value=b?.id||"";$("formTitle").textContent=b?"Edit Booking":"Add Booking";$("bookingType").value=b?.bookingType||type;$("guestName").value=b?.guestName||"";$("checkIn").value=b?.checkIn||"";$("checkOut").value=b?.checkOut||"";$("totalAmount").value=b?.totalAmount||0;$("receivedAmount").value=b?.receivedAmount||0;$("mobile").value=b?.mobile||"";$("serialNo").value=b?.serialNo||"";$("bookingStatus").value=b?.bookingStatus||"Confirmed";$("notes").value=b?.notes||"";$("remainingPreview").textContent=money(Number($("totalAmount").value)-Number($("receivedAmount").value));$("bookingDialog").showModal();}
 function showDetails(id){const b=state.bookings.find(x=>x.id===id);if(!b)return;const rem=Number(b.totalAmount||0)-Number(b.receivedAmount||0);$("detailContent").innerHTML=`<div class="detailrow"><b>Name</b>${esc(b.guestName)}</div><div class="detailrow"><b>Type</b>${esc(b.bookingType)} <span class="tag">${esc(b.bookingStatus)}</span></div><div class="detailrow"><b>Check-in / out</b>${esc(b.checkIn)} / ${esc(b.checkOut)}</div><div class="detailrow"><b>Total / Received / Due</b>${money(b.totalAmount)} / ${money(b.receivedAmount)} / ${money(rem)}</div><div class="detailrow"><b>Mobile</b>${esc(b.mobile)}</div><div class="detailrow"><b>Serial No.</b>${esc(b.serialNo)}</div><div class="detailrow"><b>Notes</b>${esc(b.notes)}</div><div class="detailrow"><b>Voucher</b>${b.voucherUrl?`<a href="${esc(b.voucherUrl)}" target="_blank">Open PDF</a>`:esc(b.voucherName||"Not attached")}</div><h3 style="margin-top:16px">Payment History</h3><div id="payments">${(b.payments||[]).map(p=>`<div class="detailrow">${esc(p.date)} — ${money(p.amount)} ${esc(p.note||"")}</div>`).join("")||"No payments recorded"}</div><div class="payment"><input type="date" id="payDate" value="${today()}"><input type="number" id="payAmount" placeholder="Amount"><input id="payNote" placeholder="Note"><button class="primary" id="addPayment">Add Payment</button></div>${(b.cancellationHistory||[]).length?`<h3>Cancellation History</h3>${b.cancellationHistory.map(x=>`<p class="danger">${esc(x.date)} — ${esc(x.reason)}</p>`).join("")}`:(b.cancelled?`<p class="danger">Cancelled: ${esc(b.cancelDate||"")} — ${esc(b.cancelReason||"")}</p>`:"")}`;
 $("detailDialog").dataset.id=id;$("detailDialog").showModal();$("addPayment").onclick=async()=>{const amount=Number($("payAmount").value);if(!(amount>0))return alert("Amount दर्ज करें");b.payments=b.payments||[];b.payments.push({date:$("payDate").value,amount,note:$("payNote").value});b.receivedAmount=Number(b.receivedAmount||0)+amount;await persist();render();showDetails(id);};}
@@ -166,18 +200,31 @@ if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
 $("signInBtn").onclick = async () => {
   if (!cloud) return alert("Firebase setup अभी उपलब्ध नहीं है।");
   try {
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    await signInWithPopup(auth, provider);
+    if (window.Capacitor?.isNativePlatform?.()) {
+      const { FirebaseAuthentication } = await import("@capacitor-firebase/authentication");
+      const nativeResult = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+      const idToken = nativeResult.credential?.idToken;
+      if (!idToken) throw new Error("Google ID token नहीं मिला। Firebase Android OAuth/SHA-1 जाँचें।");
+      const credential = GoogleAuthProvider.credential(idToken);
+      await signInWithCredential(auth, credential);
+    } else {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      await signInWithPopup(auth, provider);
+    }
   } catch(e) {
     console.error("Google sign-in:", e);
     setAuthMessage("Google Login नहीं हुआ: " + (e.message || e), true);
   }
 };
 $("signOutBtn").onclick = async () => {
-  try { await signOut(auth); } catch(e) {
-    setAuthMessage("Logout में समस्या: " + (e.message || e), true);
-  }
+  try {
+    if (window.Capacitor?.isNativePlatform?.()) {
+      const { FirebaseAuthentication } = await import("@capacitor-firebase/authentication");
+      await FirebaseAuthentication.signOut();
+    }
+    await signOut(auth);
+  } catch(e) { setAuthMessage("Logout में समस्या: " + (e.message || e), true); }
 };
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("./sw.js").catch(err => console.warn("service worker:", err));
