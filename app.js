@@ -34,8 +34,36 @@ document.querySelectorAll("[data-tab]").forEach(btn=>btn.onclick=()=>{document.q
 document.addEventListener("click",e=>{const t=e.target.closest("[data-open],[data-edit],[data-cancel],[data-restore]");if(!t)return;if(t.dataset.open)showDetails(t.dataset.open);if(t.dataset.edit)openBooking("Event",state.bookings.find(b=>b.id===t.dataset.edit));if(t.dataset.cancel)openCancel(t.dataset.cancel);if(t.dataset.restore){const b=state.bookings.find(b=>b.id===t.dataset.restore);b.cancelled=false;b.restoredAt=new Date().toISOString();persist().then(render).catch(()=>{});}});
 $("addBooking").onclick=()=>openBooking();document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>openBooking(b.dataset.add));$("closeBooking").onclick=()=>$("bookingDialog").close();$("closeDetail").onclick=()=>$("detailDialog").close();$("closeId").onclick=()=>$("idDialog").close();$("addId").onclick=()=>$("idDialog").showModal();$("idForm").onsubmit=e=>{e.preventDefault();addIdDoc()};$("searchAll").oninput=render;$("searchIds").oninput=renderDocs;
 $("addEmail").onclick=async()=>{const email=$("allowEmail").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return alert("Valid Gmail दर्ज करें");if(!email.endsWith("@gmail.com"))return alert("कृपया Gmail address दर्ज करें");if(!state.allowedEmails.includes(email))state.allowedEmails.push(email);$("allowEmail").value="";await persist();renderEmails();};
-$("exportJson").onclick=()=>download("raj-hospitality-backup.json",JSON.stringify(state,null,2),"application/json");$("exportCsv").onclick=()=>{const rows=[["Name","Type","Check-in","Check-out","Total","Received","Remaining","Mobile","Serial No","Status"],...state.bookings.map(b=>[b.guestName,b.bookingType,b.checkIn,b.checkOut,b.totalAmount,b.receivedAmount,Number(b.totalAmount)-Number(b.receivedAmount),b.mobile,b.serialNo,b.cancelled?"Cancelled":b.bookingStatus])];download("raj-hospitality-bookings.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");};function download(name,data,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
-$("importJson").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.bookings)||!Array.isArray(d.docs))throw Error();if(!confirm("Backup restore करने से मौजूदा data replace होगा। जारी रखें?"))return;state=d;await persist();render();alert("Backup restored");}catch{alert("यह backup file सही नहीं है");}};
+$("exportJson").onclick=()=>{
+  const backup={format:"raj-hospitality-backup",version:2,exportedAt:new Date().toISOString(),data:state};
+  download("raj-hospitality-backup-"+today()+".json",JSON.stringify(backup,null,2),"application/json");
+};$("exportCsv").onclick=()=>{const rows=[["Name","Type","Check-in","Check-out","Total","Received","Remaining","Mobile","Serial No","Status"],...state.bookings.map(b=>[b.guestName,b.bookingType,b.checkIn,b.checkOut,b.totalAmount,b.receivedAmount,Number(b.totalAmount)-Number(b.receivedAmount),b.mobile,b.serialNo,b.cancelled?"Cancelled":b.bookingStatus])];download("raj-hospitality-bookings.csv",rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),"text/csv");};function download(name,data,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+$("importJson").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const parsed=JSON.parse(await f.text());
+    const d=parsed?.format==="raj-hospitality-backup"?parsed.data:parsed;
+    if(!d||!Array.isArray(d.bookings)||!Array.isArray(d.docs))throw Error("Invalid backup");
+    const currentBookingIds=new Set(state.bookings.map(x=>String(x.id)));
+    const currentDocIds=new Set(state.docs.map(x=>String(x.id)));
+    const incomingBookings=d.bookings.filter(x=>x&&x.id&&!currentBookingIds.has(String(x.id)));
+    const incomingDocs=d.docs.filter(x=>x&&x.id&&!currentDocIds.has(String(x.id)));
+    const duplicateBookings=d.bookings.length-incomingBookings.length;
+    const duplicateDocs=d.docs.length-incomingDocs.length;
+    const summary="Backup जाँच पूरी।\\n\\nफाइल: "+f.name+
+      "\\nBackup तारीख: "+(parsed.exportedAt||"पुराना Backup")+
+      "\\nकुल Bookings: "+d.bookings.length+" (नई: "+incomingBookings.length+", पहले से मौजूद: "+duplicateBookings+")"+
+      "\\nकुल ID/Voucher रिकॉर्ड: "+d.docs.length+" (नए: "+incomingDocs.length+", पहले से मौजूद: "+duplicateDocs+")"+
+      "\\n\\nImport करने पर केवल नई entries जुड़ेंगी। मौजूदा डेटा overwrite या delete नहीं होगा।";
+    if(!confirm(summary+"\\n\\nक्या Import करें?"))return;
+    const merged={...state,...d,bookings:[...state.bookings,...incomingBookings],docs:[...state.docs,...incomingDocs]};
+    // Preserve existing fields when the backup does not contain them.
+    state=merged;
+    await persist();render();
+    alert("Import सफल। नई Bookings: "+incomingBookings.length+"; नए दस्तावेज़: "+incomingDocs.length+"।");
+  }catch(err){alert("यह Backup JSON सही नहीं है या पढ़ा नहीं जा सका। मौजूदा डेटा नहीं बदला गया।");}
+  finally{e.target.value="";}
+};
 loadLocal();render();
 
 const ADMIN_EMAIL = "rajendra.rawat2020@gmail.com";
