@@ -9,39 +9,34 @@
 <header><div><h1>Raj Hospitality</h1><p>Booking Management</p></div><div class="auth"><span id="userLabel">Not signed in</span><button id="signInBtn">Google Login</button><button id="signOutBtn" class="secondary hidden">Logout</button></div></header>
 <div id="setupNotice" class="notice">पहले Firebase project की configuration जोड़नी होगी। अभी यह ऐप demo/local mode में खुलेगा। Cloud Login और Sync चालू करने के लिए README देखें।</div>
 <nav id="tabs">
-<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="all">All Booking</button><button data-tab="event">Event Booking</button><button data-tab="fitgroup">FIT / Group</button><button data-tab="cancelled">Cancelled Booking</button><button data-tab="vouchers">Voucher Generator</button><button data-tab="ids">ID Section</button><button data-tab="hotels">Hotel Management</button><button data-tab="access">Backup & Restore</button>
+<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="all">All Booking</button><button data-tab="event">Event Booking</button><button data-tab="fitgroup">FIT / Group</button><button data-tab="cancelled">Cancelled Booking</button><button data-tab="ids">ID Section</button><button data-tab="access">Access & Backup</button>
 </nav>
 <main>
-<section id="hotels" class="view"><div class="heading"><h2>Hotel Management</h2><button class="primary" id="addHotel">+ Add Hotel</button></div><div class="panel"><h3>Current Hotel</h3><p id="currentHotelLabel">Hotel Aries Pushkar</p><label>Switch Hotel<select id="hotelSwitch"></select></label></div><div class="panel"><h3>Hotel Details</h3><div id="hotelList"></div></div><p class="muted">जिस होटल में Booking मौजूद है, उसे Delete नहीं किया जा सकता। पहले उसकी Booking सुरक्षित करें।</p></section>
 <section id="dashboard" class="view active">
-<div class="dashhero"><div><span class="eyebrow">HOSPITALITY CONTROL CENTER</span><h2>Dashboard</h2><p id="dashHotelName">Hotel Aries Pushkar</p></div><button class="primary" id="dashAddBooking">＋ New Booking</button></div>
-<div class="stats"><article><small>Active Bookings</small><strong id="statActive">0</strong></article><article><small>Cancelled</small><strong id="statCancelled">0</strong></article><article><small>Total Booking Value</small><strong id="statTotal">₹0</strong></article><article><small>Balance Due</small><strong id="statDue">₹0</strong></article></div>
+<h2>Dashboard</h2><div class="stats"><article><small>Active Bookings</small><strong id="statActive">0</strong></article><article><small>Cancelled</small><strong id="statCancelled">0</strong></article><article><small>Total Amount</small><strong id="statTotal">₹0</strong></article><article><small>Remaining</small><strong id="statDue">₹0</strong></article></div>
 <div class="panel"><h3>Upcoming Check-in / Check-out (अगले 7 दिन)</h3><div id="upcoming"></div></div>
 <div class="panel"><h3>Recent Bookings</h3><div id="recent"></div></div>
 </section>
 <section id="all" class="view"><div class="heading"><h2>All Booking</h2><button class="primary" id="addBooking">+ Add Booking</button></div><div class="toolbar"><input id="searchAll" placeholder="नाम / तारीख / Booking ID / Serial No. खोजें"></div><div id="allList"></div></section>
 <section id="event" class="view"><div class="heading"><h2>Event Booking</h2><button class="primary" data-add="Event">+ Add Booking</button></div><div id="eventList"></div></section>
 <section id="fitgroup" class="view"><div class="heading"><h2>FIT / Group Booking</h2><button class="primary" data-add="FIT">+ Add Booking</button></div><div id="fitList"></div></section>
-<section id="cancelled" class="view"><h2>Cancelled Booking</h2><p class="muted">Cancelled records सुरक्षित रहेंगे। Restore भी कर सकते हैं।</p><div id="cancelList"></div></section>
-<section id="vouchers" class="view"><div class="heading"><div><h2>Voucher Generator</h2><p class="muted">Booking चुनें और voucher preview, PDF या WhatsApp share करें।</p></div></div><input id="searchVouchers" placeholder="Guest name / Voucher number खोजें"><div id="voucherList"></div></section>
+<section id="cancelled" class="view"><h2>Cancelled Booking</h2><p class="muted">यहाँ cancelled records सुरक्षित रहेंगे। कोई permanent delete नहीं है।</p><div id="cancelList"></div></section>
 <section id="ids" class="view"><div class="heading"><h2>ID Section</h2><button class="primary" id="addId">+ Upload ID PDF</button></div><p class="muted">Year Wise → Month Wise documents. PDF booking name और serial number से खोजे जा सकते हैं।</p><input id="searchIds" placeholder="नाम या Serial Number खोजें"><div id="idList"></div></section>
-<section id="access" class="view"><h2>Access & Backup</h2><div class="panel"><h3>Authorized Gmail Accounts</h3><p>यह सूची staff Gmail की नोटबुक है। वास्तविक Login अनुमति Firebase Console में authorizedUsers/{UID} जोड़कर दी जाती है।</p><div class="inline"><input id="allowEmail" type="email" placeholder="staff@gmail.com"><button id="addEmail" class="primary">Add email</button></div><div id="emailList"></div></div><div class="panel"><h3>Data Import / Export & Backup</h3><p>पूरा Backup JSON फाइल में डाउनलोड करें। Restore करते समय पहले फाइल की जाँच होगी और केवल नई Bookings / दस्तावेज़ जोड़े जाएँगे। मौजूदा रिकॉर्ड overwrite या delete नहीं होंगे। Excel में देखने के लिए CSV Export करें। Backup फोन के Downloads या चुने हुए folder में रखें।</p><button id="exportJson" class="primary">Export Full Backup (JSON)</button><label class="filebtn">Import Backup (JSON)<input type="file" id="importJson" accept=".json,application/json"></label><button id="exportCsv">Export Bookings (CSV / Excel)</button></div></section>
+<section id="access" class="view"><h2>Access & Backup</h2><div class="panel"><h3>Authorized Gmail Accounts</h3><p>यह सूची staff Gmail की नोटबुक है। वास्तविक Login अनुमति Firebase Console में authorizedUsers/{UID} जोड़कर दी जाती है।</p><div class="inline"><input id="allowEmail" type="email" placeholder="staff@gmail.com"><button id="addEmail" class="primary">Add email</button></div><div id="emailList"></div></div><div class="panel"><h3>Backup & Restore</h3><p>सभी bookings और ID document metadata का JSON backup डाउनलोड करें। PDF files को अलग से Firebase Storage में सुरक्षित रखा जाएगा।</p><button id="exportJson">Download Backup</button><label class="filebtn">Restore Backup<input type="file" id="importJson" accept="application/json"></label><button id="exportCsv">Export Excel CSV</button></div></section>
 </main>
-<dialog id="bookingDialog"><form id="bookingForm" method="dialog"><div class="heading"><div><span class="eyebrow">RESERVATION DETAILS</span><h2 id="formTitle">Add Booking</h2></div><button type="button" class="x" id="closeBooking">✕</button></div><input type="hidden" id="bookingId">
-<div class="formgrid">
+<dialog id="bookingDialog"><form id="bookingForm" method="dialog"><div class="heading"><h2 id="formTitle">Add Booking</h2><button type="button" class="x" id="closeBooking">✕</button></div><input type="hidden" id="bookingId"><div class="formgrid">
 <label>Guest / Company Name*<input id="guestName" required></label>
 <label>Booking Type<select id="bookingType"><option>Event</option><option>FIT</option><option>Group</option></select></label>
 <label>Check-in Date*<input id="checkIn" type="date" required></label><label>Check-out Date*<input id="checkOut" type="date" required></label>
-<label>Mobile Number<input id="mobile" inputmode="tel"></label><label>Email Address<input id="guestEmail" type="email"></label>
-<label>Guest ID / ID Number<input id="guestId"></label><label>Serial Number / Booking Reference<input id="serialNo"></label>
-<label>Room Category<input id="roomCategory" placeholder="Deluxe / Super Deluxe"></label><label>No. of Rooms<input id="roomCount" type="number" min="1" value="1"></label>
-<label>Adults<input id="adults" type="number" min="1" value="2"></label><label>Children<input id="children" type="number" min="0" value="0"></label>
-<label>Meal Plan<select id="mealPlan"><option>EP</option><option>CP</option><option>MAP</option><option>AP</option><option>Not Applicable</option></select></label>
+<label>Total Amount (₹)<input id="totalAmount" type="number" min="0" value="0"></label><label>Received Amount (₹)<input id="receivedAmount" type="number" min="0" value="0"></label>
+<label>Mobile<input id="mobile" inputmode="tel"></label><label>Serial Number / Reference<input id="serialNo"></label>
 <label>Booking Status<select id="bookingStatus"><option>Confirmed</option><option>Pending</option></select></label>
-<label>Total Booking Amount (₹)<input id="totalAmount" type="number" min="0" value="0"></label><label>Advance Received (₹)<input id="advanceAmount" type="number" min="0" value="0"></label>
-<label class="wide">Special Request / Notes<textarea id="notes" rows="3"></textarea></label>
-</div><div class="balance">Balance Due: <strong id="remainingPreview">₹0</strong></div>
-<div class="actions"><button type="submit" class="primary">Save Booking</button></div></form></dialog><dialog id="detailDialog"><div class="heading"><h2>Booking Details</h2><button class="x" id="closeDetail">✕</button></div><div id="detailContent"></div></dialog>
+<label>Booking Voucher PDF<input id="voucher" type="file" accept="application/pdf"></label>
+<label class="wide">Notes<textarea id="notes" rows="3"></textarea></label></div>
+<div class="balance">Remaining Amount: <strong id="remainingPreview">₹0</strong></div>
+<div class="actions"><button type="submit" class="primary">Save Booking</button></div>
+</form></dialog>
+<dialog id="detailDialog"><div class="heading"><h2>Booking Details</h2><button class="x" id="closeDetail">✕</button></div><div id="detailContent"></div></dialog>
 <dialog id="cancelDialog"><form id="cancelForm" method="dialog"><h2>Cancel Booking</h2><input type="hidden" id="cancelId"><label>Cancellation Reason<textarea id="cancelReason" required></textarea></label><div class="actions"><button class="primary" type="submit">Confirm Cancellation</button></div></form></dialog>
 <dialog id="idDialog"><form id="idForm" method="dialog"><div class="heading"><h2>Upload ID PDF</h2><button type="button" class="x" id="closeId">✕</button></div><label>Booking / Guest Name<input id="idGuest" required></label><label>Serial Number<input id="idSerial"></label><label>Document Date<input id="idDate" type="date" required></label><label>PDF File<input id="idPdf" type="file" accept="application/pdf" required></label><div class="actions"><button class="primary" type="submit">Save PDF</button></div></form></dialog>
 <script type="module" src="app.js"></script>
