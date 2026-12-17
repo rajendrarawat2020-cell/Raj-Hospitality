@@ -1,13 +1,14 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    function approved() {
+    function signedInAsAdmin() {
       return request.auth != null
-        && firestore.exists(/databases/(default)/documents/authorizedUsers/$(request.auth.uid));
+        && request.auth.token.email == "rajendra.rawat2020@gmail.com"
+        && request.auth.token.email_verified == true;
     }
     match /{allPaths=**} {
-      allow read: if approved();
-      allow write: if approved()
+      allow read: if signedInAsAdmin();
+      allow write: if signedInAsAdmin()
         && request.resource.size < 15 * 1024 * 1024
         && request.resource.contentType == 'application/pdf';
     }
