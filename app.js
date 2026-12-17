@@ -115,8 +115,22 @@ if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
         setSignedInUI(false);
         return;
       }
-      const email = (u.email || "").trim().toLowerCase();
-      if (email !== ADMIN_EMAIL || !u.emailVerified) {
+      // Refresh the cached Firebase user before checking verification.
+      // A stale persisted User object can report emailVerified=false even
+      // after a successful Google sign-in.
+      try {
+        await u.reload();
+        await u.getIdToken(true);
+      } catch (refreshErr) {
+        console.error("Firebase user refresh:", refreshErr);
+        setSignedInUI(false);
+        setAuthMessage("Firebase account refresh नहीं हुआ: " + (refreshErr.message || refreshErr), true);
+        await signOut(auth);
+        return;
+      }
+      const currentUser = auth.currentUser || u;
+      const email = (currentUser.email || "").trim().toLowerCase();
+      if (email !== ADMIN_EMAIL || !currentUser.emailVerified) {
         setSignedInUI(false);
         setAuthMessage(
           email !== ADMIN_EMAIL
@@ -128,7 +142,6 @@ if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
         return;
       }
       try {
-        await u.getIdToken(true);
         const workspaceRef = doc(db, "workspaces", "main");
         const snap = await getDoc(workspaceRef);
         // Preserve a device-side recovery copy before loading cloud data.
