@@ -1,0 +1,80 @@
+{
+  "project_info": {
+    "project_number": "815848175938",
+    "project_id": "hotel-booking-manager-88888",
+    "storage_bucket": "hotel-booking-manager-88888.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:815848175938:android:91b81c59cae836fae870db",
+        "android_client_info": {
+          "package_name": "com.aistudio.rajhospitality.rjmhkb"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "815848175938-ksvphtgkj31kgbklhlv7go4k64399kcd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.rajhospitality.rjmhkb",
+            "certificate_hash": "6d6e1aa9824ae50837956f5fb1666276b484687f"
+          }
+        },
+        {
+          "client_id": "815848175938-qo3et9qsn70svqdahcoufc975t7qu054.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.rajhospitality.rjmhkb",
+            "certificate_hash": "5d7f60693e27906166ead8189fc9a174a7f33b39"
+          }
+        },
+        {
+          "client_id": "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [{"current_key": "AIzaSyDlYgzBgc8hCxS8hBsvdLVxs0MLuStPCL4"}],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {"client_id": "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com","client_type": 3}
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:815848175938:android:9bd1ac4e5e707eb8e870db",
+        "android_client_info": {"package_name": "com.aistudio.rajhospitality.rkxmpz"}
+      },
+      "oauth_client": [
+        {
+          "client_id": "815848175938-h8faasg8urc559fsmgq6tm6qok64b4ht.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {"package_name": "com.aistudio.rajhospitality.rkxmpz","certificate_hash": "34fc4c547309f49eed22306322b17770856343eb"}
+        },
+        {"client_id": "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com","client_type": 3}
+      ],
+      "api_key": [{"current_key": "AIzaSyDlYgzBgc8hCxS8hBsvdLVxs0MLuStPCL4"}],
+      "services": {"appinvite_service": {"other_platform_oauth_client": [{"client_id": "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com","client_type": 3}]}}
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:815848175938:android:d7e39a03bc70c4a6e870db",
+        "android_client_info": {"package_name": "com.hotelaries.pushkarbilling"}
+      },
+      "oauth_client": [
+        {
+          "client_id": "815848175938-6j0qk1itv21sijsh0u7ql9spaf6qrtmi.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {"package_name": "com.hotelaries.pushkarbilling","certificate_hash": "a7f0932823567b15e756257368c338e7377b407d"}
+        },
+        {"client_id": "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com","client_type": 3}
+      ],
+      "api_key": [{"current_key": "AIzaSyDlYgzBgc8hCxS8hBsvdLVxs0MLuStPCL4"}],
+      "services": {"appinvite_service": {"other_platform_oauth_client": [{"client_id": "815848175938-mbic3mq1gccsad238uanhmtdlsc3bkcu.apps.googleusercontent.com","client_type": 3}]}}
+    }
+  ],
+  "configuration_version": "1"
+}
