@@ -4,10 +4,10 @@ service cloud.firestore {
     function signedInAsAdmin() {
       return request.auth != null
         && request.auth.token.email == "rajendra.rawat2020@gmail.com"
-        && request.auth.token.email_verified == true;
+        && request.auth.token.firebase.sign_in_provider == "google.com";
     }
 
-    // Only the single verified Admin Google account can access booking data.
+    // Only the exact Admin email authenticated through Google can access booking data.
     // Existing workspace document and all booking records remain unchanged.
     match /workspaces/{workspaceId} {
       allow read, write: if signedInAsAdmin();
