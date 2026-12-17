@@ -9,9 +9,10 @@
 <header><div><h1>Raj Hospitality</h1><p>Booking Management</p></div><div class="auth"><span id="userLabel">Not signed in</span><button id="signInBtn">Google Login</button><button id="signOutBtn" class="secondary hidden">Logout</button></div></header>
 <div id="setupNotice" class="notice">पहले Firebase project की configuration जोड़नी होगी। अभी यह ऐप demo/local mode में खुलेगा। Cloud Login और Sync चालू करने के लिए README देखें।</div>
 <nav id="tabs">
-<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="all">All Booking</button><button data-tab="event">Event Booking</button><button data-tab="fitgroup">FIT / Group</button><button data-tab="cancelled">Cancelled Booking</button><button data-tab="ids">ID Section</button><button data-tab="access">Access & Backup</button>
+<button data-tab="dashboard" class="active">Dashboard</button><button data-tab="all">All Booking</button><button data-tab="event">Event Booking</button><button data-tab="fitgroup">FIT / Group</button><button data-tab="cancelled">Cancelled Booking</button><button data-tab="ids">ID Section</button><button data-tab="hotels">Hotel Management</button><button data-tab="access">Backup & Restore</button>
 </nav>
 <main>
+<section id="hotels" class="view"><div class="heading"><h2>Hotel Management</h2><button class="primary" id="addHotel">+ Add Hotel</button></div><div class="panel"><h3>Current Hotel</h3><p id="currentHotelLabel">Hotel Aries Pushkar</p><label>Switch Hotel<select id="hotelSwitch"></select></label></div><div class="panel"><h3>Hotel Details</h3><div id="hotelList"></div></div><p class="muted">जिस होटल में Booking मौजूद है, उसे Delete नहीं किया जा सकता। पहले उसकी Booking सुरक्षित करें।</p></section>
 <section id="dashboard" class="view active">
 <h2>Dashboard</h2><div class="stats"><article><small>Active Bookings</small><strong id="statActive">0</strong></article><article><small>Cancelled</small><strong id="statCancelled">0</strong></article><article><small>Total Amount</small><strong id="statTotal">₹0</strong></article><article><small>Remaining</small><strong id="statDue">₹0</strong></article></div>
 <div class="panel"><h3>Upcoming Check-in / Check-out (अगले 7 दिन)</h3><div id="upcoming"></div></div>
