@@ -1,7 +1,7 @@
 // Raj Hospitality - starter app. Add Firebase config below to enable cloud login/sync.
 import { firebaseConfig } from "./firebase-config.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 const $=id=>document.getElementById(id), money=n=>"₹"+Number(n||0).toLocaleString("en-IN"), today=()=>new Date().toISOString().slice(0,10);
@@ -133,14 +133,34 @@ if(firebaseConfig && firebaseConfig.apiKey && firebaseConfig.projectId){
   setAuthMessage("Firebase configuration उपलब्ध नहीं है। अभी केवल इस device का local data इस्तेमाल होगा।");
 }
 $("signInBtn").onclick = async () => {
-  if (!cloud) return alert("Firebase setup अभी उपलब्ध नहीं है।");
+  if (!cloud || !auth) return alert("Firebase setup अभी उपलब्ध नहीं है।");
+  $("signInBtn").disabled = true;
+  setAuthMessage("Google Login तैयार हो रहा है…");
   try {
+    // Keep the session on this device/browser. Avoid redirect flow, which can
+    // lose Firebase's initial auth state in Android in-app browsers/PWAs.
+    await setPersistence(auth, browserLocalPersistence);
     const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
+    // Suggest the one authorized Admin account in Google's account chooser.
+    // This is a hint only; the exact email + verified flag are enforced below
+    // and again by Firestore/Storage security rules.
+    provider.setCustomParameters({
+      prompt: "select_account",
+      login_hint: ADMIN_EMAIL
+    });
     await signInWithPopup(auth, provider);
   } catch(e) {
     console.error("Google sign-in:", e);
-    setAuthMessage("Google Login नहीं हुआ: " + (e.message || e), true);
+    const code = e.code || "";
+    let message = e.message || String(e);
+    if (code === "auth/popup-blocked") message = "Browser ने Login popup रोक दिया है। Chrome में इस साइट के pop-ups allow करके दोबारा कोशिश करें।";
+    else if (code === "auth/popup-closed-by-user") message = "Login window बंद हो गई। दोबारा Google Login दबाएँ।";
+    else if (code === "auth/unauthorized-domain") message = "यह वेबसाइट Firebase में Authorized Domains में जोड़नी होगी। Firebase Console → Authentication → Settings → Authorized domains में वर्तमान वेबसाइट का domain जोड़ें।";
+    else if (code === "auth/operation-not-allowed") message = "Firebase Console में Google Sign-in provider Enable करें।";
+    else if (code === "auth/network-request-failed") message = "Internet connection जाँचकर दोबारा कोशिश करें।";
+    setAuthMessage("Google Login नहीं हुआ: " + message, true);
+  } finally {
+    $("signInBtn").disabled = false;
   }
 };
 $("signOutBtn").onclick = async () => {
